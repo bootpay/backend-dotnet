@@ -1,3 +1,12 @@
+### 2.13.0
+
+- fix: 회원 중복 확인 응답(`ExistsResponse.Exists`)이 서버 키 `exist` 가 아니라 `exists` 를 읽어 항상 false 였다.
+- 동작 변경: 청구서 발송 타입 상수를 서버 값에 맞췄다 — 알림톡 1 · 문자 2. 이전에는 SMS 1 · 알림톡 2 로 뒤바뀌어 SMS 를 고르면 알림톡이 나갔다. PUSH(4) 는 청구서 발송에 쓰이지 않아(서버가 무시) deprecated.
+- 빌링키 발급 `Subscribe.method` 추가 — REST 발급은 `카드자동(REST)` 를 보내야 한다. 비우면 보내지 않는다.
+- 상품 `Desc`(서버가 읽는 `desc`) 추가. 기존 `Description` 은 그대로 둔다.
+- 주문 취소 `RequestCancelParameter` 에 `CancelId` · `CancelPrice` · `CancelTaxFreePrice` · `CancelMessage` · `CancelRequester` 추가.
+- 상품 상태 변경 `ProductStatusParams` 에 재고 필드 추가.
+
 ### 2.12.0
 
 #### 주문 발송 정보 조회·발송처리 추가 (ruby `b762095` parity, 수동 포팅)

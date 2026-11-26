@@ -22,6 +22,43 @@ namespace Bootpay.Tests.Wire
         public void Dispose() => _server.Dispose();
 
         [Fact]
+        public async Task ProductStatus_SendsStockFieldsOnlyWhenSet()
+        {
+            await _api.ProductStatus(new ProductStatusParams { ProductId = "PRD1", StatusSale = true, Stock = 0, UseStock = true });
+            var body = JObject.Parse(_server.LastRequest.Body);
+
+            Assert.Equal(0, (int?)body["stock"]);
+            Assert.True((bool?)body["use_stock"]);
+            Assert.Null(body["stock_safe"]);
+            Assert.Null(body["use_option_stock"]);
+        }
+
+        [Fact]
+        public async Task OrderCancelRequest_SendsCancelFields()
+        {
+            await _api.OrderCancelRequest(new OrderCancelParams
+            {
+                OrderNumber = "ORD-1",
+                RequestCancelParameters = new RequestCancelParameter { CancelId = "c-1", CancelPrice = 1000, CancelMessage = "변심", CancelRequester = "관리자" }
+            });
+            var p = (JObject)JObject.Parse(_server.LastRequest.Body)["request_cancel_parameters"]!;
+
+            Assert.Equal("c-1", (string?)p["cancel_id"]);
+            Assert.Equal(1000d, (double?)p["cancel_price"]);
+            Assert.Equal("변심", (string?)p["cancel_message"]);
+            Assert.Equal("관리자", (string?)p["cancel_requester"]);
+            Assert.Null(p["cancel_tax_free_price"]);
+        }
+
+        [Fact]
+        public void InvoiceSendType_MatchesServerValues()
+        {
+            Assert.Equal(1, InvoiceSendType.Kakao);
+            Assert.Equal(2, InvoiceSendType.Sms);
+            Assert.Equal(3, InvoiceSendType.Email);
+        }
+
+        [Fact]
         public async Task MallSetting_Get_SendsSupervisorRoleAndIdempotencyKey()
         {
             await _api.GetMallSetting();

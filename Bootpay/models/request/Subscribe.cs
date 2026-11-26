@@ -8,6 +8,10 @@ namespace Bootpay.models
     {
         public string pg { get; set; }
 
+        // 결제수단. REST 빌링키 발급은 "카드자동(REST)"
+        [JsonProperty("method", NullValueHandling = NullValueHandling.Ignore)]
+        public string method { get; set; }
+
         [JsonProperty("order_name")]
         public string orderName { get; set; }
 

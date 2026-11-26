@@ -204,7 +204,8 @@ namespace Bootpay.Commerce.Models
     /// </summary>
     public class ExistsResponse
     {
-        [JsonProperty("exists")]
+        // 서버는 exist 로 돌려준다
+        [JsonProperty("exist")]
         public bool Exists { get; set; }
     }
 

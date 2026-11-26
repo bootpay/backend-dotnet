@@ -8,9 +8,11 @@ namespace Bootpay.Commerce.Models
     /// </summary>
     public static class InvoiceSendType
     {
-        public const int Sms = 1;
-        public const int Kakao = 2;
+        // 서버 기준 1 알림톡 · 2 문자 · 3 이메일
+        public const int Kakao = 1;
+        public const int Sms = 2;
         public const int Email = 3;
+        [System.Obsolete("청구서 발송에 4 는 쓰이지 않는다(서버가 무시한다)")]
         public const int Push = 4;
     }
 

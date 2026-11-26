@@ -20,6 +20,22 @@ namespace Bootpay.Tests.Wire
         public void Dispose() => _server.Dispose();
 
         [Fact]
+        public async Task GetBillingKey_SendsMethodOnlyWhenSet()
+        {
+            _server.ResponseBody = "{\"access_token\":\"legacy_token\",\"expire_in\":1800}";
+            await _api.GetAccessToken();
+            _server.ResponseBody = "{\"success\":true,\"data\":{}}";
+
+            var subscribe = new Bootpay.models.Subscribe { pg = "nicepay", orderName = "정기결제", subscriptionId = "sub_1", method = "카드자동(REST)" };
+            await _api.GetBillingKey(subscribe);
+            Assert.Equal("카드자동(REST)", (string?)JObject.Parse(_server.LastRequest.Body)["method"]);
+
+            subscribe.method = null;
+            await _api.GetBillingKey(subscribe);
+            Assert.Null(JObject.Parse(_server.LastRequest.Body)["method"]);
+        }
+
+        [Fact]
         public async Task LookupSequentialBillingKey_SendsWidgetKeyAndUserIdEscaped()
         {
             _server.ResponseBody = "{\"access_token\":\"legacy_token\",\"expire_in\":1800}";

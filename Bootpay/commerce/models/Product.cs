@@ -41,6 +41,10 @@ namespace Bootpay.Commerce.Models
         [JsonProperty("description")]
         public string Description { get; set; }
 
+        // 상품 상세 — 서버가 읽는 키
+        [JsonProperty("desc", NullValueHandling = NullValueHandling.Ignore)]
+        public string Desc { get; set; }
+
         [JsonProperty("images")]
         public List<string> Images { get; set; }
 
@@ -433,5 +437,17 @@ namespace Bootpay.Commerce.Models
 
         [JsonProperty("sale_end_at")]
         public string SaleEndAt { get; set; }
+
+        // 서버(PUT /v1/products/{id}/status)가 함께 읽는 재고 값
+        [JsonProperty("use_stock", NullValueHandling = NullValueHandling.Ignore)]
+        public bool? UseStock { get; set; }
+        [JsonProperty("stock", NullValueHandling = NullValueHandling.Ignore)]
+        public int? Stock { get; set; }
+        [JsonProperty("use_stock_safe", NullValueHandling = NullValueHandling.Ignore)]
+        public bool? UseStockSafe { get; set; }
+        [JsonProperty("stock_safe", NullValueHandling = NullValueHandling.Ignore)]
+        public int? StockSafe { get; set; }
+        [JsonProperty("use_option_stock", NullValueHandling = NullValueHandling.Ignore)]
+        public bool? UseOptionStock { get; set; }
     }
 }

@@ -64,6 +64,22 @@ namespace Bootpay.Commerce.Models
 
         [JsonProperty("refund_price")]
         public int? RefundPrice { get; set; }
+
+        // 서버(v1/order/cancel)가 읽는 취소 값
+        [JsonProperty("cancel_id", NullValueHandling = NullValueHandling.Ignore)]
+        public string CancelId { get; set; }
+
+        [JsonProperty("cancel_price", NullValueHandling = NullValueHandling.Ignore)]
+        public double? CancelPrice { get; set; }
+
+        [JsonProperty("cancel_tax_free_price", NullValueHandling = NullValueHandling.Ignore)]
+        public double? CancelTaxFreePrice { get; set; }
+
+        [JsonProperty("cancel_message", NullValueHandling = NullValueHandling.Ignore)]
+        public string CancelMessage { get; set; }
+
+        [JsonProperty("cancel_requester", NullValueHandling = NullValueHandling.Ignore)]
+        public string CancelRequester { get; set; }
     }
 
     /// <summary>
