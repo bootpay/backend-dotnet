@@ -17,6 +17,11 @@ namespace Bootpay.Tests.Wire
         public string BaseUrl { get; }
         public List<RecordedRequest> Requests { get; } = new();
         public string ResponseBody { get; set; } = "{\"success\":true,\"data\":{}}";
+        public int ResponseStatus { get; set; } = 200;
+        public string? ResponseContentType { get; set; } = "application/json";
+        /// <summary>지정하면 ResponseBody 대신 이 바이트를 보낸다 (바이너리 응답 검증용).</summary>
+        public byte[]? ResponseBytes { get; set; }
+        public Dictionary<string, string> ResponseHeaders { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public MockServer()
         {
@@ -78,9 +83,10 @@ namespace Bootpay.Tests.Wire
                     });
                 }
 
-                var payload = Encoding.UTF8.GetBytes(ResponseBody);
-                context.Response.StatusCode = 200;
-                context.Response.ContentType = "application/json";
+                var payload = ResponseBytes ?? Encoding.UTF8.GetBytes(ResponseBody);
+                context.Response.StatusCode = ResponseStatus;
+                if (ResponseContentType != null) context.Response.ContentType = ResponseContentType;
+                foreach (var header in ResponseHeaders) context.Response.Headers[header.Key] = header.Value;
                 context.Response.ContentLength64 = payload.Length;
                 await context.Response.OutputStream.WriteAsync(payload);
                 context.Response.Close();

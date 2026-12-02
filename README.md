@@ -43,6 +43,7 @@ Bootpay 패키지는 ASP.NET 언어로 작성된 어플리케이션, 프레임�
   - [10-8. 게시판](#10-8-게시판)
   - [10-9. 뱅크알람 입금대기](#10-9-뱅크알람-입금대기-무통장-입금-자동-확인)
   - [10-10. 입점사 지급 요청](#10-10-입점사-지급-요청)
+- [마켓플레이스(리셀러) API](#11-마켓플레이스리셀러-api)
 - [Example 프로젝트](#example-프로젝트)
 - [Documentation](#documentation)
 - [기술문의](#기술문의)
@@ -983,6 +984,55 @@ var payouts = Newtonsoft.Json.JsonConvert.DeserializeObject<List<CommercePayout>
 `PayoutCreateParams.OrderNumber` · `PayoutDate`와 `PayoutListParams`의 모든 필터는 선택입니다.
 미지정 값은 본문·쿼리에 싣지 않고, 목록에 `Page` · `Limit` 기본값도 임의로 추가하지 않습니다.
 지급 id에 `/` 같은 경로 구분자가 있어도 SDK가 해당 경로 세그먼트를 URL 인코딩합니다.
+
+## 11. 마켓플레이스(리셀러) API
+
+리셀러가 하위 가맹점 · 프로젝트 · 결제수단 · 키 · 온보딩을 서버에서 다루는 API 입니다. **리셀러 본인 키(client_key/secret_key)** 로 만든 클라이언트에서 부릅니다 — 하위 가맹점 프로젝트의 키가 아닙니다. 상세: https://developers.bootpay.ai/api/marketplace/overview
+
+| 묶음 | 메서드 |
+|---|---|
+| 가맹점 | `CreateSeller` · `ListSellers` · `LookupSeller` · `UpdateSeller` · `LookupResellerMe` · `TestDestroyProvider`(개발 환경 전용) |
+| 프로젝트 | `ListSellerApps` · `LookupSellerApp` · `CreateSellerApp` · `RetrySellerAppCommerce` · `LookupCommerceWebhook` · `UpdateCommerceWebhook` |
+| 결제수단 | `ListSellerAppPaymentMethods` · `ListPgs` · `UpdateSellerAppPaymentLock` · `UpdateSellerPaymentResources` · `LookupResellerBilling` |
+| 키 | `ListSellerAppKeyChains` · `CreateSellerAppKeyChain` · `RevokeSellerAppKeyChain` · `ListKeyChainScopes` · `ReissueSellerAppKeys` |
+| 초대 | `MemberInvite` |
+| 온보딩 | `CreateOnboardingSession` · `ListSellerOnboardings` · `SubmitSellerOnboarding` · `UpdateSellerOnboarding` · `CreateSellerFileGrant` · `ListAgreements` · `ListOnboardingDocuments` · `DownloadOnboardingDocument` |
+| 웹훅 · 알림톡 | `LookupResellerWebhook` · `UpdateResellerWebhook` · `LinkAlimtalkChannel` |
+
+- 응답은 다른 PG 메서드처럼 `HttpResponseMessage` 입니다.
+- 딕셔너리로 넘기는 본문은 **넣은 키만** 보냅니다. 값이 null 인 키도 보내므로, 바꾸지 않을 키는 넣지 마세요.
+- 가맹점 생성 · 프로젝트 생성은 10초 가까이 걸릴 수 있습니다.
+
+```csharp
+var api = BootpayApi.WithClientKey("리셀러 client_key", "리셀러 secret_key");
+
+var res = await api.CreateSeller(new Dictionary<string, object>
+{
+    ["primary_key"] = "my-seller-1",
+    ["company_name"] = "가맹점 상호",
+    ["email"] = "seller@example.com",
+    ["resources"] = new[] { new Dictionary<string, object> { ["pg"] = "nicepay", ["method"] = "card", ["sandbox"] = true } }
+});
+var json = await res.Content.ReadAsStringAsync();
+
+// 연락처만 바꾼다 — 넣은 키만 바뀐다
+await api.UpdateSeller(providerId, new Dictionary<string, object> { ["biz_tel"] = "0212345678" });
+```
+
+PG 신청서를 다시 보내도 한 번만 접수되게 하려면 `idempotencyKey` 를 넘깁니다. 서류 원문은 바이트로 받습니다.
+
+```csharp
+await api.SubmitSellerOnboarding(providerId, application, idempotencyKey: "order-2026-001");
+
+var file = await api.DownloadOnboardingDocument(providerId, onboardingId, "business_license");
+var contentType = file.Content.Headers.ContentType?.MediaType;                // application/pdf
+// 2xx 라도 JSON 이 오면 파일이 아니라 오류 본문이다
+if (file.IsSuccessStatusCode && contentType?.Contains("json") != true)
+{
+    byte[] bytes = await file.Content.ReadAsByteArrayAsync();
+    var filename = file.Content.Headers.ContentDisposition?.FileName?.Trim('"'); // license.pdf
+}
+```
 
 ## Example 프로젝트
 

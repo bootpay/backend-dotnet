@@ -1,3 +1,24 @@
+### Unreleased
+
+#### 마켓플레이스(리셀러) API 34개 추가
+
+리셀러 본인 키로 만든 PG 클라이언트(`BootpayApi.WithClientKey(...)`)에 메서드를 붙였다. 다른 PG 메서드처럼 `Task<HttpResponseMessage>` 를 돌려준다.
+
+- 가맹점: `CreateSeller` · `ListSellers` · `LookupSeller` · `UpdateSeller` · `LookupResellerMe` · `TestDestroyProvider`
+- 프로젝트: `ListSellerApps` · `LookupSellerApp` · `CreateSellerApp` · `RetrySellerAppCommerce` · `LookupCommerceWebhook` · `UpdateCommerceWebhook`
+- 결제수단: `ListSellerAppPaymentMethods` · `ListPgs` · `UpdateSellerAppPaymentLock` · `UpdateSellerPaymentResources`(PATCH) · `LookupResellerBilling`
+- 키: `ListSellerAppKeyChains` · `CreateSellerAppKeyChain` · `RevokeSellerAppKeyChain` · `ListKeyChainScopes` · `ReissueSellerAppKeys`
+- 초대: `MemberInvite`
+- 온보딩: `CreateOnboardingSession` · `ListSellerOnboardings` · `SubmitSellerOnboarding`(idempotencyKey 선택) · `UpdateSellerOnboarding` · `CreateSellerFileGrant` · `ListAgreements` · `ListOnboardingDocuments` · `DownloadOnboardingDocument`
+- 웹훅 · 알림톡: `LookupResellerWebhook` · `UpdateResellerWebhook` · `LinkAlimtalkChannel`
+
+규칙
+
+- GET · DELETE 는 본문을 싣지 않고 값은 쿼리로 보낸다. null 인 쿼리 값은 뺀다.
+- `IDictionary<string, object>` 로 받는 본문은 넘긴 키만 보낸다 — 값이 null 인 키도 그대로 보낸다.
+- `DownloadOnboardingDocument` 는 성공하면 본문이 파일 바이트다. `Content.ReadAsByteArrayAsync()` · `Content.Headers.ContentType` · `Content.Headers.ContentDisposition` 으로 읽는다.
+- `BootpayObject.SendAsync(url, method, json, headers)` 오버로드를 추가했다 — 추가 헤더(Idempotency-Key)를 싣는다. 기존 `SendAsync(url, method, json)` 은 그대로다.
+
 ### 2.13.0
 
 - fix: 회원 중복 확인 응답(`ExistsResponse.Exists`)이 서버 키 `exist` 가 아니라 `exists` 를 읽어 항상 false 였다.

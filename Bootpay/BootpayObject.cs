@@ -154,7 +154,16 @@ namespace Bootpay
         public async Task<HttpResponseMessage> SendAsync(string url, HttpMethod method, string json = "")
         //public async Task<string> SendAsync(string url, HttpMethod method, string json = "")
         {
+            return await SendAsync(url, method, json, null);
+        }
+
+        /// <summary>
+        /// 추가 요청 헤더(예: Idempotency-Key)를 실어 보낸다. 값이 null 인 헤더는 빼고 보낸다.
+        /// </summary>
+        public async Task<HttpResponseMessage> SendAsync(string url, HttpMethod method, string json, IDictionary<string, string> headers)
+        {
             if (url != "request/token") RequireRequestAuthentication();
+            json = json ?? "";
             using (HttpRequestMessage request = new HttpRequestMessage())
             using (HttpClient client = new HttpClient())
             {
@@ -177,6 +186,14 @@ namespace Bootpay
                 client.DefaultRequestHeaders.Add("BOOTPAY-SDK-VERSION", SDK_VERSION);
                 client.DefaultRequestHeaders.Add("BOOTPAY-API-VERSION", API_VERSION);
                 client.DefaultRequestHeaders.Add("BOOTPAY-SDK-TYPE", SDK_TYPE);
+
+                if (headers != null)
+                {
+                    foreach (var header in headers)
+                    {
+                        if (header.Value != null) request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    }
+                }
 
                 return await client.SendAsync(request); 
             }
