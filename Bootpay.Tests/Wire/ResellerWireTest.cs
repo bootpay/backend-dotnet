@@ -73,6 +73,16 @@ namespace Bootpay.Tests.Wire
         }
 
         [Fact]
+        public async Task PathIds_BlankIsRejected()
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() => _api.LookupSeller(" "));
+            await Assert.ThrowsAsync<ArgumentException>(() => _api.LookupSeller("\t\n"));
+            await Assert.ThrowsAsync<ArgumentException>(() => _api.LookupSellerApp(""));
+            await Assert.ThrowsAsync<ArgumentException>(() => _api.DownloadOnboardingDocument("p1", "ob1", "  "));
+            Assert.Empty(_server.Requests);
+        }
+
+        [Fact]
         public async Task UpdateSeller_SendsOnlyGivenKeysIncludingNull()
         {
             await _api.UpdateSeller("p1", new Dictionary<string, object> { ["homepage"] = "https://x.com", ["biz_tel"] = null! });

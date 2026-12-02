@@ -14,7 +14,8 @@
 
 규칙
 
-- GET · DELETE 는 본문을 싣지 않고 값은 쿼리로 보낸다. null 인 쿼리 값은 뺀다.
+- GET · DELETE 는 본문을 싣지 않고 값은 쿼리로 보낸다. null · 빈 문자열 · 빈 목록인 쿼리 값은 뺀다.
+- 경로에 들어가는 id 가 null · 빈 문자열 · 공백뿐이면 요청 전에 `ArgumentException` 을 던진다.
 - `IDictionary<string, object>` 로 받는 본문은 넘긴 키만 보낸다 — 값이 null 인 키도 그대로 보낸다.
 - `DownloadOnboardingDocument` 는 성공하면 본문이 파일 바이트다. `Content.ReadAsByteArrayAsync()` · `Content.Headers.ContentType` · `Content.Headers.ContentDisposition` 으로 읽는다.
 - `BootpayObject.SendAsync(url, method, json, headers)` 오버로드를 추가했다 — 추가 헤더(Idempotency-Key)를 싣는다. 기존 `SendAsync(url, method, json)` 은 그대로다.

@@ -17,13 +17,13 @@ namespace Bootpay.service
 
         private static string Seg(string value, string name)
         {
-            if (string.IsNullOrEmpty(value)) throw new ArgumentException(name + " 값이 비어있습니다.", name);
+            if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException(name + " 값이 비어있습니다.", name);
             return Uri.EscapeDataString(value);
         }
 
         private static void Require(string value, string name)
         {
-            if (string.IsNullOrEmpty(value)) throw new ArgumentException(name + " 값이 비어있습니다.", name);
+            if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException(name + " 값이 비어있습니다.", name);
         }
 
         // null · 빈 문자열 · 빈 컬렉션은 쿼리에서 뺀다
